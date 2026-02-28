@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juego de Etiquetas HTML</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #game-container {
+      text-align: center;
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      width: 400px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    #score, #lives, #description {
+      margin: 10px;
+    }
+
+    .button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+
+    .button:hover {
+      background-color: #45a049;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="score">Puntuación: 0</div>
+    <div id="lives">Vidas: 3</div>
+    <div id="question"></div>
+    <div id="options">
+      <button class="button" onclick="checkAnswer(0)">Opción 1</button>
+      <button class="button" onclick="checkAnswer(1)">Opción 2</button>
+      <button class="button" onclick="checkAnswer(2)">Opción 3</button>
+      <button class="button" onclick="checkAnswer(3)">Opción 4</button>
+    </div>
+    <button id="restart-btn" style="display:none;" class="button" onclick="startGame()">Reiniciar Juego</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "¿Cuál etiqueta se utiliza para crear un enlace?",
+        options: ["<a>", "<link>", "<img>", "<div>"],
+        correct: 0
+      },
+      {
+        question: "¿Cuál etiqueta se usa para insertar imágenes?",
+        options: ["<div>", "<span>", "<img>", "<a>"],
+        correct: 2
+      },
+      {
+        question: "¿Qué etiqueta se usa para los encabezados de primer nivel?",
+        options: ["<h1>", "<h2>", "<header>", "<title>"],
+        correct: 0
+      },
+      {
+        question: "¿Cuál es la etiqueta para un párrafo?",
+        options: ["<p>", "<div>", "<span>", "<header>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se utiliza para insertar una lista ordenada?",
+        options: ["<ul>", "<ol>", "<li>", "<ol>"],
+        correct: 1
+      },
+      // **Más preguntas con etiquetas comunes de HTML:**
+      {
+        question: "¿Cuál etiqueta se usa para los saltos de línea?",
+        options: ["<br>", "<hr>", "<b>", "<p>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para insertar un comentario?",
+        options: ["<!-- comentario -->", "<comment>", "<cmt>", "<p>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para crear una tabla?",
+        options: ["<table>", "<list>", "<ul>", "<tr>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta define un área de navegación?",
+        options: ["<nav>", "<header>", "<footer>", "<section>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para crear una lista desordenada?",
+        options: ["<ul>", "<ol>", "<list>", "<dl>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para insertar una imagen con texto alternativo?",
+        options: ["<img src='url' alt='texto'>", "<image src='url'>", "<imgalt='texto'>", "<img caption='texto'>"],
+        correct: 0
+      },
+      {
+        question: "¿Cuál etiqueta define un enlace en línea?",
+        options: ["<a>", "<link>", "<nav>", "<img>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para agregar una casilla de verificación?",
+        options: ["<input type='checkbox'>", "<button type='checkbox'>", "<input type='radio'>", "<select>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se utiliza para incluir un archivo de estilo CSS?",
+        options: ["<link rel='stylesheet'>", "<style src='file.css'>", "<css src='file.css'>", "<head>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para crear un formulario?",
+        options: ["<form>", "<input>", "<fieldset>", "<button>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para un campo de entrada de texto?",
+        options: ["<input type='text'>", "<textarea>", "<button>", "<label>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para insertar un iframe?",
+        options: ["<iframe>", "<frame>", "<object>", "<embed>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta define una sección de un artículo o documento?",
+        options: ["<section>", "<article>", "<div>", "<header>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para la cabeza de un documento HTML?",
+        options: ["<head>", "<body>", "<header>", "<footer>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se utiliza para un pie de página?",
+        options: ["<footer>", "<div>", "<section>", "<nav>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para agrupar un conjunto de elementos de lista?",
+        options: ["<ul>", "<ol>", "<li>", "<dl>"],
+        correct: 2
+      },
+      {
+        question: "¿Qué etiqueta se usa para insertar un video?",
+        options: ["<video>", "<audio>", "<embed>", "<source>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta define un área de texto?",
+        options: ["<textarea>", "<input>", "<select>", "<label>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para incluir un icono o gráfico?",
+        options: ["<svg>", "<img>", "<icon>", "<figure>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se usa para un marcador de lista?",
+        options: ["<li>", "<ol>", "<ul>", "<mark>"],
+        correct: 0
+      },
+      {
+        question: "¿Qué etiqueta se utiliza para mostrar una cita en bloque?",
+        options: ["<blockquote>", "<quote>", "<q>", "<cite>"],
+        correct: 0
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let lives = 3;
+
+    function startGame() {
+      score = 0;
+      lives = 3;
+      currentQuestionIndex = 0;
+      document.getElementById("score").innerText = `Puntuación: ${score}`;
+      document.getElementById("lives").innerText = `Vidas: ${lives}`;
+      document.getElementById("restart-btn").style.display = "none";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if (currentQuestionIndex < questions.length) {
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById("question").innerText = currentQuestion.question;
+
+        const buttons = document.querySelectorAll("#options button");
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].innerText = currentQuestion.options[i];
+        }
+      } else {
+        endGame();
+      }
+    }
+
+    function checkAnswer(selected) {
+      const currentQuestion = questions[currentQuestionIndex];
+
+      if (selected === currentQuestion.correct) {
+        score++;
+        document.getElementById("score").innerText = `Puntuación: ${score}`;
+      } else {
+        lives--;
+        document.getElementById("lives").innerText = `Vidas: ${lives}`;
+        if (lives === 0) {
+          endGame();
+          return;
+        }
+      }
+
+      currentQuestionIndex++;
+      loadQuestion();
+    }
+
+    function endGame() {
+      document.getElementById("question").innerText = "¡Juego terminado!";
+      document.getElementById("restart-btn").style.display = "inline-block";
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
